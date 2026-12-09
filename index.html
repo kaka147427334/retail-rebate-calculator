@@ -28,6 +28,12 @@ header p{color:var(--sub);font-size:13px;margin-top:6px}
 .field select,.field input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:15px;outline:none;transition:border .2s;background:#fff;color:var(--ink)}
 .field select:focus,.field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
 .field .hint{display:block;font-size:11px;color:var(--sub);margin-top:5px}
+.field.auto label::after{content:'自动算出';font-size:10px;color:var(--blue);background:#eff6ff;border:1px solid #bfdbfe;padding:1px 7px;border-radius:10px;margin-left:7px;font-weight:600;vertical-align:middle}
+.field.auto input{background:#f0f7ff;border-color:#bfdbfe;color:#1d4ed8;font-weight:700}
+.linkbar{margin-top:16px;background:linear-gradient(135deg,#eff6ff,#eef2ff);border:1px solid #bfdbfe;border-radius:12px;padding:14px 16px;font-size:13px;color:#1e40af;line-height:1.85}
+.linkbar b{color:#1e3a8a}
+.linkbar.bad{background:var(--red-l);border-color:#fecaca;color:#b91c1c}
+.linkbar.bad b{color:#991b1b}
 h3{font-size:14px;font-weight:700;margin:22px 0 10px;color:var(--blue);padding-left:10px;border-left:3px solid var(--blue)}
 .result{margin-top:22px}
 .big-result{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border-radius:14px;padding:22px;text-align:center}
@@ -51,28 +57,11 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
 .verdict{margin-top:18px;border-radius:12px;padding:16px 18px;font-size:14px;line-height:1.7}
 .verdict.ok{background:var(--green-l);border:1px solid #a7f3d0;color:var(--green)}
 .verdict.no{background:var(--red-l);border:1px solid #fecaca;color:var(--red)}
-.solver{margin-top:18px;background:linear-gradient(135deg,#eff6ff,#eef2ff);border:1px solid #bfdbfe;border-radius:14px;padding:18px}
-.solver h4{font-size:15px;font-weight:700;margin-bottom:6px;color:#1e40af}
-.solver .sdesc{font-size:12px;color:#475569;line-height:1.8;margin-bottom:14px}
-.solver-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.path-card{background:#fff;border:1px solid #dbeafe;border-radius:12px;padding:16px}
-.path-title{font-size:13px;font-weight:700;color:#1e40af;margin-bottom:12px;line-height:1.5}
-.io-row{display:flex;align-items:center;gap:8px}
-.io-box{flex:1;background:#f8fafc;border-radius:10px;padding:12px 10px;text-align:center;min-width:0}
-.io-box.out{background:#eff6ff;border:1px solid #bfdbfe}
-.io-label{display:block;font-size:11px;color:#64748b;margin-bottom:6px;line-height:1.4}
-.io-val{display:block;font-size:22px;font-weight:800;color:#1d4ed8;white-space:nowrap}
-.io-box.out .io-val{color:#1d4ed8}
-.io-sub{display:block;font-size:11px;color:#475569;margin-top:6px;line-height:1.5}
-.io-arrow{font-size:18px;color:#94a3b8;flex-shrink:0}
-.io-note{font-size:12px;color:#475569;margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1;line-height:1.7;min-height:20px}
-.io-note.warn-note{color:#b45309}
-.io-note.bad-note{color:#b91c1c}
 .rule{background:var(--blue-l);border:1px solid #bfdbfe;border-radius:10px;padding:14px 16px;font-size:13px;color:#1e40af;margin-bottom:8px;line-height:1.9}
 .rule b{color:#1e3a8a}
 .rule .formula{display:inline-block;background:#fff;border:1px solid #bfdbfe;border-radius:6px;padding:1px 8px;margin:2px 0;font-family:ui-monospace,Menlo,monospace;font-size:12px}
 .foot{text-align:center;color:var(--sub);font-size:12px;margin-top:8px;padding-bottom:20px}
-@media(max-width:680px){.inputs,.inputs.grid2,.solver-grid{grid-template-columns:1fr}.big-result .val{font-size:30px}th,td{font-size:12px;padding:9px 4px}.io-val{font-size:19px}}
+@media(max-width:680px){.inputs,.inputs.grid2{grid-template-columns:1fr}.big-result .val{font-size:30px}th,td{font-size:12px;padding:9px 4px}}
 </style>
 </head>
 <body>
@@ -133,7 +122,12 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
       <b>豁免需同时满足两项条件：</b><br>
       ① <b>综合达成率</b>：( A + B ) ÷ 2 <b>≥ 105%</b>（两项相加后取平均）<br>
       ② <b>单项底线</b>：A <b>≥ 90%</b> 且 B <b>≥ 90%</b>（双月合计口径）<br>
-      同时满足即可豁免：负激励-新保线上出单率、销售客诉满意度、线下检核系数默认为1、运河风险考核、暗访考核、DCC考核负激励开关项、投放流量支持中线上培训不达标及负向激励机制等。
+      同时满足即可豁免以下政策考核要求（按原文逐条）：<br>
+      1）负激励-新保线上出单率、负激励-销售客诉满意度（有责溢出/承诺未兑现/服务态度客诉&amp;72小时闭环率&amp;D系满意度）、"线下检核系数"默认为1；<br>
+      2）运营风险考核、销售/市场类的商政考核；<br>
+      3）阶段垂媒考核；<br>
+      4）DCC考核负激励开关项；<br>
+      5）投放流量支持中线上培训不达标及负向激励机制。
     </div>
 
     <h3>11月（已发生）</h3>
@@ -145,12 +139,15 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
     </div>
 
     <h3>12月（目标 / 达成预测）</h3>
+    <p class="desc" style="margin-top:-6px;margin-bottom:14px">两个「达成预测」框互斥联动：<b>填入任意一边</b>，另一边会自动算出并填入刚好满足豁免条件所需的台数。</p>
     <div class="inputs grid2">
       <div class="field"><label>批售目标（台）</label><input id="b12t" type="number" value="100" min="0" step="1"></div>
-      <div class="field"><label>批售达成预测（台）</label><input id="b12a" type="number" value="120" min="0" step="1"></div>
+      <div class="field" id="f_b12a"><label>批售达成预测（台）</label><input id="b12a" type="number" value="120" min="0" step="1" placeholder="填这边，自动算交付"></div>
       <div class="field"><label>折后交付目标（台）</label><input id="d12t" type="number" value="90" min="0" step="1"></div>
-      <div class="field"><label>折后交付达成预测（台）</label><input id="d12a" type="number" value="" min="0" step="1" placeholder="填一边，自动算另一边"></div>
+      <div class="field auto" id="f_d12a"><label>折后交付达成预测（台）</label><input id="d12a" type="number" value="" min="0" step="1" placeholder="填这边，自动算批售"></div>
     </div>
+
+    <div class="linkbar" id="linkbar">—</div>
 
     <table>
       <thead><tr><th>指标</th><th>11月达成率</th><th>12月达成率</th><th>双月合计达成率</th></tr></thead>
@@ -172,53 +169,9 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
     </div>
 
     <div class="verdict" id="verdict">—</div>
-
-    <div class="solver">
-      <h4>双向联动测算：输入一边，自动算出另一边</h4>
-      <p class="sdesc">在满足 综合 (A+B)÷2 ≥ 105%、A ≥ 90%、B ≥ 90% 的前提下：<br>
-      ① 填入「12月批售达成预测」→ 自动算出「12月折后交付需达成台数」；<br>
-      ② 填入「12月折后交付达成预测」→ 自动算出「12月批售需达成台数」。<br>
-      取刚好满足全部条件的最小台数（低于90%底数时会提示无法满足）。</p>
-      <div class="solver-grid">
-        <div class="path-card">
-          <div class="path-title">模式一：已知批售达成 → 求折后交付</div>
-          <div class="io-row">
-            <div class="io-box">
-              <span class="io-label">12月批售达成（已输入）</span>
-              <span class="io-val" id="v_b_in">—</span>
-              <span class="io-sub">对应 A = <b id="v_a_from_b">—</b></span>
-            </div>
-            <div class="io-arrow">➜</div>
-            <div class="io-box out">
-              <span class="io-label">需达成 12月折后交付</span>
-              <span class="io-val" id="v_d_out">—</span>
-              <span class="io-sub">B 需达 <b id="v_bneed">—</b></span>
-            </div>
-          </div>
-          <div class="io-note" id="v_note_b">—</div>
-        </div>
-        <div class="path-card">
-          <div class="path-title">模式二：已知折后交付达成 → 求批售</div>
-          <div class="io-row">
-            <div class="io-box">
-              <span class="io-label">12月折后交付达成（已输入）</span>
-              <span class="io-val" id="v_d_in">—</span>
-              <span class="io-sub">对应 B = <b id="v_b_from_d">—</b></span>
-            </div>
-            <div class="io-arrow">➜</div>
-            <div class="io-box out">
-              <span class="io-label">需达成 12月批售</span>
-              <span class="io-val" id="v_b_out">—</span>
-              <span class="io-sub">A 需达 <b id="v_aneed">—</b></span>
-            </div>
-          </div>
-          <div class="io-note" id="v_note_d">—</div>
-        </div>
-      </div>
-    </div>
   </section>
 
-  <div class="foot">规则来源：《关于零跑汽车2026年11-12月批售&交付目标完成率豁免部分考核规则的通知》（零跑汽车营销服 2026-11-10） · 实际结果以公司最终核算为准</div>
+  <div class="foot">规则来源：《关于零跑汽车2026年11-12月批售&amp;交付目标完成率豁免部分考核规则的通知》（零跑汽车营销服 2026-11-10） · 实际结果以公司最终核算为准</div>
 </div>
 
 <script>
@@ -228,7 +181,34 @@ function num(id){const v=parseFloat($(id).value);return isNaN(v)?0:v;}
 function empty(id){return $(id).value.trim()==='';}
 function pct(r){return (r*100).toFixed(1)+'%';}
 function cls(r){return r>=1.05?'good':(r>=0.90-1e-9?'warn':'bad');}
-function fmt(n){return Math.abs(n-Math.round(n))<0.05?String(Math.round(n)):n.toFixed(1);}
+function fmt(n){return Math.abs(n-Math.round(n))<0.05?String(Math.round(n)):(Math.round(n*10)/10).toFixed(1);}
+// 回填输入框：向上取到 0.1 台，确保回填后一定满足豁免条件（向下取整可能导致综合略低于105%）
+function fmtIn(n){const up=Math.ceil((n-1e-9)*10)/10;return up.toFixed(1).replace(/\.0$/,'');}
+
+let lastManual='b'; // 用户最后手动编辑的边：b=批售达成, d=折后交付达成
+
+// 已知 b12a -> 需达成 d12a（B_need = max(2.10-A, 0.90)）
+function solveD(){
+  const b11t=num('b11t'),b11a=num('b11a'),d11t=num('d11t'),d11a=num('d11a');
+  const b12t=num('b12t'),b12a=num('b12a'),d12t=num('d12t');
+  const bt=b11t+b12t, dt=d11t+d12t;
+  if(!bt||!dt) return null;
+  const A=(b11a+b12a)/bt;
+  if(A<0.90-1e-9) return {err:'A破底线',A};
+  const Bneed=Math.max(2.10-A,0.90);
+  return {val:Math.max(Bneed*dt-d11a,0), A, Bneed};
+}
+// 已知 d12a -> 需达成 b12a（A_need = max(2.10-B, 0.90)）
+function solveB(){
+  const b11t=num('b11t'),b11a=num('b11a'),d11t=num('d11t'),d11a=num('d11a');
+  const b12t=num('b12t'),d12a=num('d12a'),d12t=num('d12t');
+  const bt=b11t+b12t, dt=d11t+d12t;
+  if(!bt||!dt) return null;
+  const B=(d11a+d12a)/dt;
+  if(B<0.90-1e-9) return {err:'B破底线',B};
+  const Aneed=Math.max(2.10-B,0.90);
+  return {val:Math.max(Aneed*bt-b11a,0), B, Aneed};
+}
 
 function calcBasic(){
   const t=+$('tier').value, c=+$('coef').value, q=num('qty11');
@@ -237,7 +217,8 @@ function calcBasic(){
   $('bCalc').textContent=TIER[t]+' 元/台 × '+c+' × '+q+' 台 = '+amt.toLocaleString('zh-CN')+' 元';
 }
 
-function calcExempt(){
+function render(){
+  calcBasic();
   const b11t=num('b11t'),b11a=num('b11a'),d11t=num('d11t'),d11a=num('d11a');
   const b12t=num('b12t'),b12a=num('b12a'),d12t=num('d12t'),d12a=num('d12a');
   const btSum=b11t+b12t, baSum=b11a+b12a;
@@ -272,81 +253,65 @@ function calcExempt(){
     if(!okA)reasons.push('批售 A '+pct(A)+' ＜ 90%');
     if(!okB)reasons.push('折后交付 B '+pct(B)+' ＜ 90%');
     v.className='verdict no';
-    v.innerHTML='<b>结论：暂不满足豁免条件。</b>'+reasons.join('；')+'。下方联动测算可反推达标所需台数。';
+    v.innerHTML='<b>结论：暂不满足豁免条件。</b>'+reasons.join('；')+'。可在上方改动任一「达成预测」，另一侧会自动算出达标所需台数。';
   }
 
-  // ===== 双向联动测算 =====
-  // 模式一：已知 b12a -> 求 d12a；条件 B >= max(2.10 - A, 0.90)
-  const noteB=$('v_note_b');
-  if(empty('b12a')){
-    $('v_b_in').textContent='—'; $('v_a_from_b').textContent='—';
-    $('v_d_out').textContent='—'; $('v_bneed').textContent='—';
-    noteB.textContent='请先在上方填入「12月批售达成预测」。'; noteB.className='io-note';
-  }else if(!btSum||!dtSum){
-    $('v_b_in').textContent=fmt(b12a)+' 台'; $('v_a_from_b').textContent='—';
-    $('v_d_out').textContent='—'; $('v_bneed').textContent='—';
-    noteB.textContent='请先填写11月与12月的批售、折后交付目标。'; noteB.className='io-note';
-  }else{
-    const A=(b11a+b12a)/btSum;
-    const Bneed=Math.max(2.10-A,0.90);
-    const d12need=Bneed*dtSum-d11a;
-    const out=Math.max(d12need,0);
-    $('v_b_in').textContent=fmt(b12a)+' 台';
-    $('v_a_from_b').textContent=pct(A)+(A<0.90?'（破90%底线）':'');
-    $('v_d_out').textContent=fmt(out)+' 台';
-    $('v_bneed').textContent=pct(Bneed);
-    if(A<0.90-1e-9){
-      noteB.textContent='⚠ 批售 A 仅 '+pct(A)+'，低于 90% 底线：无论12月交付做到多少，都无法满足豁免。请提高批售达成。';
-      noteB.className='io-note bad-note';
-    }else if(d12need<=0){
-      noteB.textContent='11月交付已足够，12月折后交付做到 0 台即可满足全部条件。';
-      noteB.className='io-note';
-    }else{
-      const diff=d12need-d12t;
-      noteB.textContent='即：12月折后交付较目标'+(diff>=0?'多 ':'少 ')+fmt(Math.abs(diff))+' 台（目标 '+fmt(d12t)+' 台 → 需 '+fmt(d12need)+' 台）。';
-      noteB.className='io-note';
+  // 自动算出框的视觉标记 + 联动说明
+  $('f_b12a').classList.toggle('auto', lastManual==='d');
+  $('f_d12a').classList.toggle('auto', lastManual==='b');
+  const lb=$('linkbar');
+  if(lastManual==='b'){
+    if(empty('b12a')){ lb.className='linkbar'; lb.textContent='请在「批售达成预测」填入数字，系统将自动算出所需折后交付台数；或改填交付达成，反算批售。'; }
+    else{
+      const r=solveD();
+      if(!r){ lb.className='linkbar'; lb.textContent='请先填写 11 月与 12 月的批售、折后交付目标。'; }
+      else if(r.err){ lb.className='linkbar bad'; lb.innerHTML='⚠ 当前批售 A = '+pct(r.A)+'，已低于 90% 底线：<b>无论 12 月折后交付做到多少，都无法满足豁免</b>，请先提高批售达成。'; }
+      else{
+        lb.className='linkbar';
+        lb.innerHTML='你输入 <b>12月批售达成 '+fmtIn(num('b12a'))+' 台</b>（A = '+pct(r.A)+'）→ 自动算出：<b>12月折后交付需达成 '+fmtIn(r.val)+' 台</b>（B 需达 '+pct(r.Bneed)+'），此时综合 (A+B)÷2 恰好 105%。';
+      }
     }
-  }
-
-  // 模式二：已知 d12a -> 求 b12a；条件 A >= max(2.10 - B, 0.90)
-  const noteD=$('v_note_d');
-  if(empty('d12a')){
-    $('v_d_in').textContent='—'; $('v_b_from_d').textContent='—';
-    $('v_b_out').textContent='—'; $('v_aneed').textContent='—';
-    noteD.textContent='请先在上方填入「12月折后交付达成预测」。'; noteD.className='io-note';
-  }else if(!btSum||!dtSum){
-    $('v_d_in').textContent=fmt(d12a)+' 台'; $('v_b_from_d').textContent='—';
-    $('v_b_out').textContent='—'; $('v_aneed').textContent='—';
-    noteD.textContent='请先填写11月与12月的批售、折后交付目标。'; noteD.className='io-note';
   }else{
-    const B=(d11a+d12a)/dtSum;
-    const Aneed=Math.max(2.10-B,0.90);
-    const b12need=Aneed*btSum-b11a;
-    const out=Math.max(b12need,0);
-    $('v_d_in').textContent=fmt(d12a)+' 台';
-    $('v_b_from_d').textContent=pct(B)+(B<0.90?'（破90%底线）':'');
-    $('v_b_out').textContent=fmt(out)+' 台';
-    $('v_aneed').textContent=pct(Aneed);
-    if(B<0.90-1e-9){
-      noteD.textContent='⚠ 折后交付 B 仅 '+pct(B)+'，低于 90% 底线：无论12月批售做到多少，都无法满足豁免。请提高折后交付达成。';
-      noteD.className='io-note bad-note';
-    }else if(b12need<=0){
-      noteD.textContent='11月批售已足够，12月批售做到 0 台即可满足全部条件。';
-      noteD.className='io-note';
-    }else{
-      const diff=b12need-b12t;
-      noteD.textContent='即：12月批售较目标'+(diff>=0?'多 ':'少 ')+fmt(Math.abs(diff))+' 台（目标 '+fmt(b12t)+' 台 → 需 '+fmt(b12need)+' 台）。';
-      noteD.className='io-note';
+    if(empty('d12a')){ lb.className='linkbar'; lb.textContent='请在「折后交付达成预测」填入数字，系统将自动算出所需批售台数；或改填批售达成，反算交付。'; }
+    else{
+      const r=solveB();
+      if(!r){ lb.className='linkbar'; lb.textContent='请先填写 11 月与 12 月的批售、折后交付目标。'; }
+      else if(r.err){ lb.className='linkbar bad'; lb.innerHTML='⚠ 当前折后交付 B = '+pct(r.B)+'，已低于 90% 底线：<b>无论 12 月批售做到多少，都无法满足豁免</b>，请先提高折后交付达成。'; }
+      else{
+        lb.className='linkbar';
+        lb.innerHTML='你输入 <b>12月折后交付达成 '+fmtIn(num('d12a'))+' 台</b>（B = '+pct(r.B)+'）→ 自动算出：<b>12月批售需达成 '+fmtIn(r.val)+' 台</b>（A 需达 '+pct(r.Aneed)+'），此时综合 (A+B)÷2 恰好 105%。';
+      }
     }
   }
 }
 
-const IDS=['tier','coef','qty11','b11t','b11a','d11t','d11a','b12t','b12a','d12t','d12a'];
-IDS.forEach(id=>{
-  $(id).addEventListener('input',()=>{calcBasic();calcExempt();});
-  $(id).addEventListener('change',()=>{calcBasic();calcExempt();});
+// 联动：填批售达成 -> 回填折后交付达成预测（设置 value 不会反向触发 input，无循环）
+$('b12a').addEventListener('input',()=>{
+  lastManual='b';
+  if(!empty('b12a')){ const r=solveD(); if(r&&!r.err){ $('d12a').value=fmtIn(r.val); } }
+  render();
 });
-calcBasic();calcExempt();
+// 联动：填折后交付达成 -> 回填批售达成预测
+$('d12a').addEventListener('input',()=>{
+  lastManual='d';
+  if(!empty('d12a')){ const r=solveB(); if(r&&!r.err){ $('b12a').value=fmtIn(r.val); } }
+  render();
+});
+
+// 其余输入变化时：按当前手工边重新联动一次，保证数据一致
+const OTHER=['tier','coef','qty11','b11t','b11a','d11t','d11a','b12t','d12t'];
+OTHER.forEach(id=>{
+  $(id).addEventListener('input',refresh);
+  $(id).addEventListener('change',refresh);
+});
+function refresh(){
+  if(lastManual==='b'&&!empty('b12a')){ const r=solveD(); if(r&&!r.err){ $('d12a').value=fmtIn(r.val); } }
+  else if(lastManual==='d'&&!empty('d12a')){ const r=solveB(); if(r&&!r.err){ $('b12a').value=fmtIn(r.val); } }
+  render();
+}
+
+// 初始化：以默认「批售达成预测=120」反算折后交付达成预测
+(function init(){ const r=solveD(); if(r&&!r.err){ $('d12a').value=fmtIn(r.val); } render(); })();
 </script>
 </body>
 </html>
