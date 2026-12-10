@@ -60,6 +60,14 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
 .rule{background:var(--blue-l);border:1px solid #bfdbfe;border-radius:10px;padding:14px 16px;font-size:13px;color:#1e40af;margin-bottom:8px;line-height:1.9}
 .rule b{color:#1e3a8a}
 .rule .formula{display:inline-block;background:#fff;border:1px solid #bfdbfe;border-radius:6px;padding:1px 8px;margin:2px 0;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.authorization{background:linear-gradient(135deg,#fff7ed,#fef2f2);border:1px solid #fed7aa;border-left:4px solid var(--amber);border-radius:10px;padding:14px 16px;font-size:13px;color:#9a3412;margin-bottom:8px;line-height:1.85}
+.authorization b{color:#7c2d12}
+.authorization .hi{background:#fff;border:1px solid #fed7aa;border-radius:6px;padding:1px 8px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.auth-live{margin-top:14px;border-radius:12px;padding:14px 18px;font-size:14px;line-height:1.7;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.auth-live.ok{background:var(--green-l);border:1px solid #a7f3d0;color:var(--green)}
+.auth-live.no{background:var(--amber-l);border:1px solid #fde68a;color:var(--amber)}
+.auth-live .t{font-weight:700}
+.auth-live .d{font-size:13px}
 .foot{text-align:center;color:var(--sub);font-size:12px;margin-top:8px;padding-bottom:20px}
 @media(max-width:680px){.inputs,.inputs.grid2{grid-template-columns:1fr}.big-result .val{font-size:30px}th,td{font-size:12px;padding:9px 4px}}
 </style>
@@ -129,6 +137,9 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
       4）DCC考核负激励开关项；<br>
       5）投放流量支持中线上培训不达标及负向激励机制。
     </div>
+    <div class="authorization">
+      <b>⚡ 重要提醒 · 2027 上半年新车授权：</b>双月批售完成率（A）须达到 <span class="hi">100%</span>，方可获得 <b>2027 年上半年新车授权</b>。该门槛<b>高于</b>上述豁免底线（A≥90%）——即使已满足豁免条件，若双月批售完成率不足 100%，仍将影响新车授权资格，请单独重点关注。
+    </div>
 
     <h3>11月（已发生）</h3>
     <div class="inputs grid2">
@@ -169,6 +180,7 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
     </div>
 
     <div class="verdict" id="verdict">—</div>
+    <div class="auth-live" id="authLive">—</div>
   </section>
 
   <div class="foot">规则来源：《关于零跑汽车2026年11-12月批售&amp;交付目标完成率豁免部分考核规则的通知》（零跑汽车营销服 2026-11-10） · 实际结果以公司最终核算为准</div>
@@ -182,8 +194,8 @@ function empty(id){return $(id).value.trim()==='';}
 function pct(r){return (r*100).toFixed(1)+'%';}
 function cls(r){return r>=1.05?'good':(r>=0.90-1e-9?'warn':'bad');}
 function fmt(n){return Math.abs(n-Math.round(n))<0.05?String(Math.round(n)):(Math.round(n*10)/10).toFixed(1);}
-// 回填输入框：向上取到 0.1 台，确保回填后一定满足豁免条件（向下取整可能导致综合略低于105%）
-function fmtIn(n){const up=Math.ceil((n-1e-9)*10)/10;return up.toFixed(1).replace(/\.0$/,'');}
+// 回填输入框：向上取整到整数台，确保回填后一定满足豁免条件（向下取整可能导致综合略低于105%）
+function fmtIn(n){return String(Math.ceil(n-1e-9));}
 
 let lastManual='b'; // 用户最后手动编辑的边：b=批售达成, d=折后交付达成
 
@@ -256,6 +268,22 @@ function render(){
     v.innerHTML='<b>结论：暂不满足豁免条件。</b>'+reasons.join('；')+'。可在上方改动任一「达成预测」，另一侧会自动算出达标所需台数。';
   }
 
+  // 2027上半年新车授权提醒：双月批售完成率 A 必须 ≥ 100%
+  const auth=$('authLive');
+  if(btSum){
+    const gapB=Math.ceil(btSum*1.00-baSum-1e-9);
+    if(A>=1.00-1e-9){
+      auth.className='auth-live ok';
+      auth.innerHTML='<span class="t">✓ 双月批售完成率 '+pct(A)+' ≥ 100%</span><span class="d">满足 2027 上半年新车授权条件</span>';
+    }else{
+      auth.className='auth-live no';
+      auth.innerHTML='<span class="t">⚠ 双月批售完成率 '+pct(A)+' ＜ 100%</span><span class="d">不满足 2027 上半年新车授权：双月批售还需再做 <b>'+Math.max(gapB,0)+' 台</b>（当前 '+baSum+' / 目标 '+btSum+' 台）。注意：此门槛高于豁免的 A≥90%。</span>';
+    }
+  }else{
+    auth.className='auth-live';
+    auth.textContent='—';
+  }
+
   // 自动算出框的视觉标记 + 联动说明
   $('f_b12a').classList.toggle('auto', lastManual==='d');
   $('f_d12a').classList.toggle('auto', lastManual==='b');
@@ -268,7 +296,10 @@ function render(){
       else if(r.err){ lb.className='linkbar bad'; lb.innerHTML='⚠ 当前批售 A = '+pct(r.A)+'，已低于 90% 底线：<b>无论 12 月折后交付做到多少，都无法满足豁免</b>，请先提高批售达成。'; }
       else{
         lb.className='linkbar';
-        lb.innerHTML='你输入 <b>12月批售达成 '+fmtIn(num('b12a'))+' 台</b>（A = '+pct(r.A)+'）→ 自动算出：<b>12月折后交付需达成 '+fmtIn(r.val)+' 台</b>（B 需达 '+pct(r.Bneed)+'），此时综合 (A+B)÷2 恰好 105%。';
+        const dNeedInt=Math.ceil(r.val-1e-9);
+        const Bactual=(d11a+dNeedInt)/dt;
+        const Aactual=(b11a+num('b12a'))/bt;
+        lb.innerHTML='你输入 <b>12月批售达成 '+fmtIn(num('b12a'))+' 台</b>（A = '+pct(r.A)+'）→ 自动算出：<b>12月折后交付需达成 '+dNeedInt+' 台</b>（向上取整，B 实达 '+pct(Bactual)+'），此时综合 (A+B)÷2 = '+pct((Aactual+Bactual)/2)+' ≥ 105%，满足豁免。';
       }
     }
   }else{
@@ -279,7 +310,10 @@ function render(){
       else if(r.err){ lb.className='linkbar bad'; lb.innerHTML='⚠ 当前折后交付 B = '+pct(r.B)+'，已低于 90% 底线：<b>无论 12 月批售做到多少，都无法满足豁免</b>，请先提高折后交付达成。'; }
       else{
         lb.className='linkbar';
-        lb.innerHTML='你输入 <b>12月折后交付达成 '+fmtIn(num('d12a'))+' 台</b>（B = '+pct(r.B)+'）→ 自动算出：<b>12月批售需达成 '+fmtIn(r.val)+' 台</b>（A 需达 '+pct(r.Aneed)+'），此时综合 (A+B)÷2 恰好 105%。';
+        const bNeedInt=Math.ceil(r.val-1e-9);
+        const Aactual=(b11a+bNeedInt)/bt;
+        const Bactual=(d11a+num('d12a'))/dt;
+        lb.innerHTML='你输入 <b>12月折后交付达成 '+fmtIn(num('d12a'))+' 台</b>（B = '+pct(r.B)+'）→ 自动算出：<b>12月批售需达成 '+bNeedInt+' 台</b>（向上取整，A 实达 '+pct(Aactual)+'），此时综合 (A+B)÷2 = '+pct((Aactual+Bactual)/2)+' ≥ 105%，满足豁免。';
       }
     }
   }
