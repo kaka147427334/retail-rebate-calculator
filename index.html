@@ -60,11 +60,14 @@ h3{font-size:14px;font-weight:700;margin:22px 0 10px;color:#2563eb;padding-left:
 .batch-tbl .subj{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#eff6ff;color:#1d4ed8;font-weight:700;font-size:13px}
 .batch-tbl select,.batch-tbl input.amt-qty{width:100%;padding:8px 10px;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;outline:none;background:#ffffff;color:#1f2937;transition:border .2s}
 .batch-tbl select:focus,.batch-tbl input.amt-qty:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
-.batch-tbl .coef-fixed{font-size:13px;font-weight:700}
-.batch-tbl .coef-fixed.c1{color:#2563eb}
-.batch-tbl .coef-fixed.c08{color:#7c3aed}
-.batch-tbl .coef-fixed.c05{color:#d97706}
-.batch-tbl .coef-fixed.c0{color:#9ca3af}
+/* 检核系数点选按钮组 */
+.coef-opts{display:flex;gap:8px;justify-content:center;flex-wrap:nowrap}
+.coef-opt{flex:1;min-width:0;padding:8px 2px;border:1.5px solid #e5e7eb;background:#ffffff;border-radius:9px;font-size:15px;font-weight:700;color:#6b7280;cursor:pointer;transition:all .15s;font-family:inherit;line-height:1.2}
+.coef-opt:hover{border-color:#93c5fd;color:#2563eb;background:#f8fbff}
+.coef-opt.active{background:#2563eb;border-color:#2563eb;color:#ffffff;box-shadow:0 3px 10px rgba(37,99,235,.28)}
+.coef-opt.active.c08{background:#7c3aed;border-color:#7c3aed;box-shadow:0 3px 10px rgba(124,58,237,.28)}
+.coef-opt.active.c05{background:#d97706;border-color:#d97706;box-shadow:0 3px 10px rgba(217,119,6,.28)}
+.coef-opt.active.c0{background:#6b7280;border-color:#6b7280;box-shadow:0 3px 10px rgba(107,114,128,.28)}
 .batch-tbl .rv{font-weight:800;color:#1d4ed8;font-size:16px;white-space:nowrap}
 .batch-tbl .rv.def{color:#059669;font-weight:700}
 .batch-tbl tr.sum td{background:linear-gradient(135deg,#eff6ff,#eef2ff);border-top:2px solid #bfdbfe;border-bottom:none;padding:13px 8px;font-weight:700;color:#1e3a8a}
@@ -114,10 +117,10 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
   .batch-tbl select,.batch-tbl input.amt-qty{font-size:12px;padding:6px 4px}
   .batch-tbl .rv{font-size:12px}
   .batch-tbl th,.batch-tbl td{font-size:10px;padding:8px 2px}
-  .batch-tbl tr.sum .sum-val{font-size:16px}
-  .batch-tbl tr.sum .sum-def{font-size:14px}
+  .coef-opts{gap:4px}
+  .coef-opt{font-size:12px;padding:7px 1px;border-radius:7px}
   .batch-tbl tr.diff .diff-val{font-size:16px}
-  .batch-tbl tr.sum .sum-label,.batch-tbl tr.diff .diff-label{font-size:11px}
+  .batch-tbl tr.diff .diff-label{font-size:11px}
   th,td{font-size:12px;padding:9px 4px}
   .toolbar{padding:12px}
   .btn-shot{width:100%}
@@ -152,80 +155,39 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
     <!-- 模块一 -->
     <section class="card">
       <h2><span class="badge">一</span>基础返利测算</h2>
-      <p class="desc" style="margin-top:-2px">按预测组别筛选测算：共 4 栏，每栏自选组别、输入交付台数；4 栏检核系数分别固定为 <b>1 / 0.8 / 0.5 / 0</b>（不参与筛选），右侧并列显示按<b>默认系数 1</b>计算的返利，底部汇总合计返利与返利差额。</p>
+      <p class="desc" style="margin-top:-2px">自选预测组别、输入交付台数，并<b>点选检核系数</b>（0 / 0.5 / 0.8 / 1）；右侧并列显示按<b>默认系数 1</b>计算的返利，底部显示返利差额。</p>
       <table class="batch-tbl">
         <thead>
-          <tr><th>栏位</th><th>预测组别</th><th>交付台数（台）</th><th>检核系数</th><th>返利金额</th><th>默认系数1返利</th></tr>
+          <tr><th>预测组别</th><th>交付台数（台）</th><th>检核系数（点选）</th><th>返利金额</th><th>默认系数1返利</th></tr>
         </thead>
         <tbody>
           <tr>
-            <td><span class="subj">1</span></td>
-            <td><select id="tier_1">
+            <td><select id="tier">
               <option value="1">第一组 · 1600元/台</option>
               <option value="2" selected>第二组 · 1300元/台</option>
               <option value="3">第三组 · 800元/台</option>
               <option value="4">第四组 · 500元/台</option>
               <option value="5">第五组 · 0元/台</option>
             </select></td>
-            <td><input id="qty_1" class="amt-qty" type="number" value="30" min="0" step="1"></td>
-            <td><span class="coef-fixed c1">1（固定）</span></td>
-            <td class="rv" id="rv_1">¥ 0</td>
-            <td class="rv def" id="rvdef_1">¥ 0</td>
-          </tr>
-          <tr>
-            <td><span class="subj">2</span></td>
-            <td><select id="tier_2">
-              <option value="1">第一组 · 1600元/台</option>
-              <option value="2" selected>第二组 · 1300元/台</option>
-              <option value="3">第三组 · 800元/台</option>
-              <option value="4">第四组 · 500元/台</option>
-              <option value="5">第五组 · 0元/台</option>
-            </select></td>
-            <td><input id="qty_2" class="amt-qty" type="number" value="20" min="0" step="1"></td>
-            <td><span class="coef-fixed c08">0.8（固定）</span></td>
-            <td class="rv" id="rv_2">¥ 0</td>
-            <td class="rv def" id="rvdef_2">¥ 0</td>
-          </tr>
-          <tr>
-            <td><span class="subj">3</span></td>
-            <td><select id="tier_3">
-              <option value="1">第一组 · 1600元/台</option>
-              <option value="2">第二组 · 1300元/台</option>
-              <option value="3" selected>第三组 · 800元/台</option>
-              <option value="4">第四组 · 500元/台</option>
-              <option value="5">第五组 · 0元/台</option>
-            </select></td>
-            <td><input id="qty_3" class="amt-qty" type="number" value="15" min="0" step="1"></td>
-            <td><span class="coef-fixed c05">0.5（固定）</span></td>
-            <td class="rv" id="rv_3">¥ 0</td>
-            <td class="rv def" id="rvdef_3">¥ 0</td>
-          </tr>
-          <tr>
-            <td><span class="subj">4</span></td>
-            <td><select id="tier_4">
-              <option value="1">第一组 · 1600元/台</option>
-              <option value="2">第二组 · 1300元/台</option>
-              <option value="3">第三组 · 800元/台</option>
-              <option value="4" selected>第四组 · 500元/台</option>
-              <option value="5">第五组 · 0元/台</option>
-            </select></td>
-            <td><input id="qty_4" class="amt-qty" type="number" value="10" min="0" step="1"></td>
-            <td><span class="coef-fixed c0">0（固定）</span></td>
-            <td class="rv" id="rv_4">¥ 0</td>
-            <td class="rv def" id="rvdef_4">¥ 0</td>
-          </tr>
-          <tr class="sum">
-            <td colspan="4" class="sum-label">合计返利（4 栏相加）</td>
-            <td class="sum-val" id="rv_sum">¥ 0</td>
-            <td class="sum-def" id="rvdef_sum">¥ 0</td>
+            <td><input id="qty" class="amt-qty" type="number" value="30" min="0" step="1"></td>
+            <td>
+              <div class="coef-opts" id="coefOpts">
+                <button type="button" class="coef-opt c0" data-c="0">0</button>
+                <button type="button" class="coef-opt c05" data-c="0.5">0.5</button>
+                <button type="button" class="coef-opt c08" data-c="0.8">0.8</button>
+                <button type="button" class="coef-opt active" data-c="1">1</button>
+              </div>
+            </td>
+            <td class="rv" id="rv">¥ 0</td>
+            <td class="rv def" id="rvdef">¥ 0</td>
           </tr>
           <tr class="diff">
-            <td colspan="4" class="diff-label">返利差额（默认系数1返利 − 实际返利）</td>
+            <td colspan="3" class="diff-label">返利差额（默认系数1返利 − 实际返利）</td>
             <td colspan="2" class="diff-val" id="rv_diff">¥ 0</td>
           </tr>
         </tbody>
       </table>
-      <div class="batch-note">计算式：各组返利 = 对应组别激励额度 × 该栏检核系数（第1~4栏依次为 1 / 0.8 / 0.5 / 0）× 交付台数；「默认系数1返利」为按系数 1 计算的满额返利。<b>返利差额 = 默认系数1返利合计 − 实际返利合计</b>（即因检核未满额损失的部分）。金额向上取整为整数；不含试驾车、大客户直销车、A系车。如得分相同按考核周期交付量排名。</div>
+      <div class="batch-note">计算式：返利 = 对应组别激励额度 × 所选检核系数（0 / 0.5 / 0.8 / 1）× 交付台数；「默认系数1返利」为按系数 1 计算的满额返利。<b>返利差额 = 默认系数1返利 − 实际返利</b>（即因检核未满额损失的部分）。金额向上取整为整数；不含试驾车、大客户直销车、A系车。如得分相同按考核周期交付量排名。</div>
     </section>
 
     <!-- 模块二 -->
@@ -282,7 +244,7 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
     <div class="demo-tip">当前页面为示例数据，便于查看效果。请直接将各输入框替换为实际数值，结果实时更新。全文「交付目标」均指<b>折后交付目标</b>。</div>
 
     <h3>模块一 · 返利口径</h3>
-    <div class="rule">实际奖励金额 = 对应组别<b>激励额度</b> × <b>线下检核系数</b> × 考核周期零小跑系统<b>交付台数</b>（+ 负激励，本版未计入）。按<b>预测组别筛选</b>共 4 栏，每栏自选组别、输入交付台数；4 栏检核系数<b>依次固定为 1 / 0.8 / 0.5 / 0</b>，不参与筛选（系数 1 为满足豁免条件后的默认值）。每栏右侧并列显示<b>默认系数1返利</b>（按系数 1 计算的满额返利）；底部汇总<b>合计返利</b>与<b>返利差额</b>（默认系数1返利合计 − 实际返利合计，即因检核未满额损失的部分）。各栏金额均<b>向上取整为整数</b>。</div>
+    <div class="rule">实际奖励金额 = 对应组别<b>激励额度</b> × <b>线下检核系数</b> × 考核周期零小跑系统<b>交付台数</b>（+ 负激励，本版未计入）。测算时先<b>自选预测组别</b>、输入交付台数，再<b>点选线下检核系数</b>（<b>0 / 0.5 / 0.8 / 1</b> 四档）；系数 1 为满足豁免条件后的默认值。右侧并列显示<b>默认系数1返利</b>（按系数 1 计算的满额返利）；底部显示<b>返利差额</b>（默认系数1返利 − 实际返利，即因检核未满额损失的部分）。金额均<b>向上取整为整数</b>。</div>
 
     <h3>模块二 · 豁免政策口径</h3>
     <div class="rule">
@@ -364,22 +326,16 @@ function solveB(){
   return {val:Math.max(Aneed*bt-b11a,0), B, Aneed};
 }
 
+let curCoef=1; // 当前点选的检核系数，默认 1
+
 function calcBasic(){
-  // 4 栏各自：预测组别 + 交付台数；检核系数依次固定 1 / 0.8 / 0.5 / 0
-  // 右侧并列显示"默认系数1返利"，底部汇总实际合计、默认系数1合计、返利差额
-  const FIXED_COEF=[1,0.8,0.5,0];
-  let sum=0, sumDef=0;
-  for(let i=1;i<=4;i++){
-    const t=+$('tier_'+i).value, q=num('qty_'+i), c=FIXED_COEF[i-1];
-    const amt=Math.max(0,Math.ceil(TIER[t]*c*q-1e-9));
-    const amtDef=Math.max(0,Math.ceil(TIER[t]*1*q-1e-9));
-    $('rv_'+i).textContent='¥ '+amt.toLocaleString('zh-CN');
-    $('rvdef_'+i).textContent='¥ '+amtDef.toLocaleString('zh-CN');
-    sum+=amt; sumDef+=amtDef;
-  }
-  $('rv_sum').textContent='¥ '+sum.toLocaleString('zh-CN');
-  $('rvdef_sum').textContent='¥ '+sumDef.toLocaleString('zh-CN');
-  $('rv_diff').textContent='¥ '+(sumDef-sum).toLocaleString('zh-CN');
+  // 单行：预测组别 + 交付台数 + 点选检核系数；并列显示默认系数1返利与返利差额
+  const t=+$('tier').value, q=num('qty'), c=curCoef;
+  const amt=Math.max(0,Math.ceil(TIER[t]*c*q-1e-9));
+  const amtDef=Math.max(0,Math.ceil(TIER[t]*1*q-1e-9));
+  $('rv').textContent='¥ '+amt.toLocaleString('zh-CN');
+  $('rvdef').textContent='¥ '+amtDef.toLocaleString('zh-CN');
+  $('rv_diff').textContent='¥ '+(amtDef-amt).toLocaleString('zh-CN');
 }
 
 function render(){
@@ -486,10 +442,20 @@ $('d12a').addEventListener('input',()=>{
 });
 
 // 其余输入变化时：按当前手工边重新联动一次，保证数据一致
-const OTHER=['tier_1','qty_1','tier_2','qty_2','tier_3','qty_3','tier_4','qty_4','b11t','b11a','d11t','d11a','b12t','d12t'];
+const OTHER=['tier','qty','b11t','b11a','d11t','d11a','b12t','d12t'];
 OTHER.forEach(id=>{
   $(id).addEventListener('input',refresh);
   $(id).addEventListener('change',refresh);
+});
+
+// 检核系数点选按钮
+document.querySelectorAll('.coef-opt').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.coef-opt').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    curCoef=parseFloat(btn.dataset.c);
+    refresh();
+  });
 });
 function refresh(){
   if(lastManual==='b'&&!empty('b12a')){ const r=solveD(); if(r&&!r.err){ $('d12a').value=fmtIn(r.val); } }
