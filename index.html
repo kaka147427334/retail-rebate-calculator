@@ -57,7 +57,18 @@ h3{font-size:14px;font-weight:700;margin:22px 0 10px;color:#2563eb;padding-left:
 .batch-tbl th{background:#f9fafb;color:#6b7280;font-weight:600;font-size:12px;padding:10px 8px;border-bottom:2px solid #e5e7eb;text-align:center}
 .batch-tbl td{padding:11px 8px;border-bottom:1px solid #e5e7eb;text-align:center;vertical-align:middle}
 .batch-tbl td:first-child, .batch-tbl th:first-child{text-align:center;padding-left:8px}
-.batch-tbl .subj{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#eff6ff;color:#1d4ed8;font-weight:700;font-size:13px}
+.batch-tbl .subj{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#eff6ff;color:#1d4ed8;font-weight:700;font-size:12px}
+.batch-tbl .c-no{width:52px}
+.batch-tbl .c-op{width:54px}
+/* 添加/删除行 */
+.row-actions{margin-top:12px;display:flex;justify-content:center}
+.row-add{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 22px;border:1.5px dashed #93c5fd;background:#f8fbff;color:#2563eb;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s}
+.row-add:hover{background:#eff6ff;border-color:#2563eb;box-shadow:0 3px 10px rgba(37,99,235,.12)}
+.row-add .plus{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:#2563eb;color:#fff;font-size:15px;line-height:1;font-weight:700;padding-bottom:1px}
+.row-del{width:26px;height:26px;border-radius:50%;border:1px solid #e5e7eb;background:#fff;color:#9ca3af;font-size:15px;line-height:1;cursor:pointer;font-family:inherit;transition:all .15s;padding:0}
+.row-del:hover{background:#fef2f2;border-color:#fecaca;color:#dc2626}
+/* 截图时隐藏操作类元素（删除按钮 / 添加行按钮），保持数据区干净 */
+body.shooting .c-op,body.shooting .r-op,body.shooting .row-actions{display:none !important}
 .batch-tbl select,.batch-tbl input.amt-qty{width:100%;padding:8px 10px;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;outline:none;background:#ffffff;color:#1f2937;transition:border .2s}
 .batch-tbl select:focus,.batch-tbl input.amt-qty:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
 /* 检核系数点选按钮组 */
@@ -121,6 +132,16 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
   .coef-opt{font-size:12px;padding:7px 1px;border-radius:7px}
   .batch-tbl tr.diff .diff-val{font-size:16px}
   .batch-tbl tr.diff .diff-label{font-size:11px}
+  .batch-tbl tr.sum .sum-val{font-size:16px}
+  .batch-tbl tr.sum .sum-def{font-size:14px}
+  .batch-tbl tr.sum .sum-label{font-size:11px}
+  .batch-tbl .c-no{width:30px}
+  .batch-tbl .c-op{width:34px}
+  .batch-tbl .subj{width:20px;height:20px;font-size:10px}
+  .coef-opts{flex-wrap:wrap;gap:3px}
+  .coef-opt{flex:1 1 38%;font-size:11px;padding:6px 0}
+  .row-add{font-size:12px;padding:9px 16px}
+  .row-del{width:22px;height:22px;font-size:13px}
   th,td{font-size:12px;padding:9px 4px}
   .toolbar{padding:12px}
   .btn-shot{width:100%}
@@ -155,39 +176,29 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
     <!-- 模块一 -->
     <section class="card">
       <h2><span class="badge">一</span>基础返利测算</h2>
-      <p class="desc" style="margin-top:-2px">自选预测组别、输入交付台数，并<b>点选检核系数</b>（0 / 0.5 / 0.8 / 1）；右侧并列显示按<b>默认系数 1</b>计算的返利，底部显示返利差额。</p>
+      <p class="desc" style="margin-top:-2px">自选预测组别、输入交付台数，并<b>点选检核系数</b>（0 / 0.5 / 0.8 / 1）；多店可点下方 <b>+ 添加一行</b> 继续填写，底部自动汇总<b>多行合计返利</b>与<b>返利差额</b>。</p>
       <table class="batch-tbl">
         <thead>
-          <tr><th>预测组别</th><th>交付台数（台）</th><th>检核系数（点选）</th><th>返利金额</th><th>默认系数1返利</th></tr>
+          <tr><th class="c-no">序号</th><th>预测组别</th><th>交付台数（台）</th><th>检核系数（点选）</th><th>返利金额</th><th>默认系数1返利</th><th class="c-op">操作</th></tr>
         </thead>
-        <tbody>
-          <tr>
-            <td><select id="tier">
-              <option value="1">第一组 · 1600元/台</option>
-              <option value="2" selected>第二组 · 1300元/台</option>
-              <option value="3">第三组 · 800元/台</option>
-              <option value="4">第四组 · 500元/台</option>
-              <option value="5">第五组 · 0元/台</option>
-            </select></td>
-            <td><input id="qty" class="amt-qty" type="number" value="30" min="0" step="1"></td>
-            <td>
-              <div class="coef-opts" id="coefOpts">
-                <button type="button" class="coef-opt c0" data-c="0">0</button>
-                <button type="button" class="coef-opt c05" data-c="0.5">0.5</button>
-                <button type="button" class="coef-opt c08" data-c="0.8">0.8</button>
-                <button type="button" class="coef-opt active" data-c="1">1</button>
-              </div>
-            </td>
-            <td class="rv" id="rv">¥ 0</td>
-            <td class="rv def" id="rvdef">¥ 0</td>
+        <tbody id="btBody"></tbody>
+        <tfoot>
+          <tr class="sum">
+            <td colspan="4" class="sum-label">合计返利（<span id="sumCount">1</span> 行相加）</td>
+            <td class="sum-val" id="rv_sum">¥ 0</td>
+            <td class="sum-def" id="rvdef_sum">¥ 0</td>
+            <td></td>
           </tr>
           <tr class="diff">
-            <td colspan="3" class="diff-label">返利差额（默认系数1返利 − 实际返利）</td>
+            <td colspan="5" class="diff-label">返利差额（默认系数1返利合计 − 实际返利合计）</td>
             <td colspan="2" class="diff-val" id="rv_diff">¥ 0</td>
           </tr>
-        </tbody>
+        </tfoot>
       </table>
-      <div class="batch-note">计算式：返利 = 对应组别激励额度 × 所选检核系数（0 / 0.5 / 0.8 / 1）× 交付台数；「默认系数1返利」为按系数 1 计算的满额返利。<b>返利差额 = 默认系数1返利 − 实际返利</b>（即因检核未满额损失的部分）。金额向上取整为整数；不含试驾车、大客户直销车、A系车。如得分相同按考核周期交付量排名。</div>
+      <div class="row-actions">
+        <button type="button" class="row-add" id="addRow"><span class="plus">+</span> 添加一行（多店测算）</button>
+      </div>
+      <div class="batch-note">计算式：返利 = 对应组别激励额度 × 所选检核系数（0 / 0.5 / 0.8 / 1）× 交付台数；「默认系数1返利」为按系数 1 计算的满额返利。<b>返利差额 = 默认系数1返利合计 − 实际返利合计</b>（即因检核未满额损失的部分）。同一门店多个组别预测、或多店不同组别/系数，可添加多行分别填写并自动合计。金额向上取整为整数；不含试驾车、大客户直销车、A系车。如得分相同按考核周期交付量排名。</div>
     </section>
 
     <!-- 模块二 -->
@@ -244,7 +255,7 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
     <div class="demo-tip">当前页面为示例数据，便于查看效果。请直接将各输入框替换为实际数值，结果实时更新。全文「交付目标」均指<b>折后交付目标</b>。</div>
 
     <h3>模块一 · 返利口径</h3>
-    <div class="rule">实际奖励金额 = 对应组别<b>激励额度</b> × <b>线下检核系数</b> × 考核周期零小跑系统<b>交付台数</b>（+ 负激励，本版未计入）。测算时先<b>自选预测组别</b>、输入交付台数，再<b>点选线下检核系数</b>（<b>0 / 0.5 / 0.8 / 1</b> 四档）；系数 1 为满足豁免条件后的默认值。右侧并列显示<b>默认系数1返利</b>（按系数 1 计算的满额返利）；底部显示<b>返利差额</b>（默认系数1返利 − 实际返利，即因检核未满额损失的部分）。金额均<b>向上取整为整数</b>。</div>
+    <div class="rule">实际奖励金额 = 对应组别<b>激励额度</b> × <b>线下检核系数</b> × 考核周期零小跑系统<b>交付台数</b>（+ 负激励，本版未计入）。测算时先<b>自选预测组别</b>、输入交付台数，再<b>点选线下检核系数</b>（<b>0 / 0.5 / 0.8 / 1</b> 四档）；系数 1 为满足豁免条件后的默认值。多店或同店多组别预测时，可点 <b>+ 添加一行</b> 逐行填写，底部自动<b>合计多行返利</b>。右侧并列显示<b>默认系数1返利</b>（按系数 1 计算的满额返利）；底部显示<b>返利差额</b>（默认系数1返利合计 − 实际返利合计，即因检核未满额损失的部分）。金额均<b>向上取整为整数</b>。</div>
 
     <h3>模块二 · 豁免政策口径</h3>
     <div class="rule">
@@ -326,16 +337,67 @@ function solveB(){
   return {val:Math.max(Aneed*bt-b11a,0), B, Aneed};
 }
 
-let curCoef=1; // 当前点选的检核系数，默认 1
+/* ===== 模块一：多行返利测算（支持添加多行并合计） ===== */
+const TIER_OPTS=[
+  ['1','第一组 · 1600元/台'],
+  ['2','第二组 · 1300元/台'],
+  ['3','第三组 · 800元/台'],
+  ['4','第四组 · 500元/台'],
+  ['5','第五组 · 0元/台']
+];
+const COEF_LIST=[['0',0,'c0'],['0.5',0.5,'c05'],['0.8',0.8,'c08'],['1',1,'']];
+let rows=[{tier:'2',qty:30,coef:1}];   // 每行：{组别, 台数, 系数}
+
+function rowHTML(r,idx){
+  const opts=TIER_OPTS.map(function(o){
+    return '<option value="'+o[0]+'"'+(String(r.tier)===o[0]?' selected':'')+'>'+o[1]+'</option>';
+  }).join('');
+  const cbtns=COEF_LIST.map(function(c){
+    const on=Math.abs(c[1]-r.coef)<1e-9;
+    return '<button type="button" class="coef-opt'+(c[2]?' '+c[2]:'')+(on?' active':'')+'" data-c="'+c[1]+'">'+c[0]+'</button>';
+  }).join('');
+  return '<tr data-i="'+idx+'">'
+    +'<td><span class="subj">'+(idx+1)+'</span></td>'
+    +'<td><select class="r-tier">'+opts+'</select></td>'
+    +'<td><input class="amt-qty r-qty" type="number" min="0" step="1" value="'+r.qty+'"></td>'
+    +'<td><div class="coef-opts">'+cbtns+'</div></td>'
+    +'<td class="rv r-rv">¥ 0</td>'
+    +'<td class="rv def r-rvdef">¥ 0</td>'
+    +'<td class="r-op"></td>'
+    +'</tr>';
+}
+
+function renderRows(){
+  $('btBody').innerHTML=rows.map(rowHTML).join('');
+  const trs=$('btBody').querySelectorAll('tr');
+  trs.forEach(function(tr,i){
+    tr.dataset.i=i;
+    tr.querySelector('.subj').textContent=i+1;
+    tr.querySelector('.r-op').innerHTML = rows.length>1
+      ? '<button type="button" class="row-del" title="删除本行">×</button>' : '';
+  });
+  $('sumCount').textContent=rows.length;
+  calcBasic();
+}
 
 function calcBasic(){
-  // 单行：预测组别 + 交付台数 + 点选检核系数；并列显示默认系数1返利与返利差额
-  const t=+$('tier').value, q=num('qty'), c=curCoef;
-  const amt=Math.max(0,Math.ceil(TIER[t]*c*q-1e-9));
-  const amtDef=Math.max(0,Math.ceil(TIER[t]*1*q-1e-9));
-  $('rv').textContent='¥ '+amt.toLocaleString('zh-CN');
-  $('rvdef').textContent='¥ '+amtDef.toLocaleString('zh-CN');
-  $('rv_diff').textContent='¥ '+(amtDef-amt).toLocaleString('zh-CN');
+  let sum=0, sumDef=0;
+  const trs=$('btBody').querySelectorAll('tr');
+  rows.forEach(function(r,i){
+    const q=parseFloat(r.qty)||0;
+    const amt=Math.max(0,Math.ceil(TIER[+r.tier]*r.coef*q-1e-9));
+    const amtDef=Math.max(0,Math.ceil(TIER[+r.tier]*1*q-1e-9));
+    sum+=amt; sumDef+=amtDef;
+    const tr=trs[i];
+    if(tr){
+      tr.querySelector('.r-rv').textContent='¥ '+amt.toLocaleString('zh-CN');
+      tr.querySelector('.r-rvdef').textContent='¥ '+amtDef.toLocaleString('zh-CN');
+    }
+  });
+  $('rv_sum').textContent='¥ '+sum.toLocaleString('zh-CN');
+  $('rvdef_sum').textContent='¥ '+sumDef.toLocaleString('zh-CN');
+  $('rv_diff').textContent='¥ '+(sumDef-sum).toLocaleString('zh-CN');
+  $('sumCount').textContent=rows.length;
 }
 
 function render(){
@@ -442,20 +504,44 @@ $('d12a').addEventListener('input',()=>{
 });
 
 // 其余输入变化时：按当前手工边重新联动一次，保证数据一致
-const OTHER=['tier','qty','b11t','b11a','d11t','d11a','b12t','d12t'];
+const OTHER=['b11t','b11a','d11t','d11a','b12t','d12t'];
 OTHER.forEach(id=>{
   $(id).addEventListener('input',refresh);
   $(id).addEventListener('change',refresh);
 });
 
-// 检核系数点选按钮
-document.querySelectorAll('.coef-opt').forEach(function(btn){
-  btn.addEventListener('click',function(){
-    document.querySelectorAll('.coef-opt').forEach(function(b){ b.classList.remove('active'); });
-    btn.classList.add('active');
-    curCoef=parseFloat(btn.dataset.c);
-    refresh();
-  });
+// 模块一行内交互（事件委托，避免重建导致失焦）
+$('btBody').addEventListener('click',function(e){
+  const opt=e.target.closest('.coef-opt');
+  if(opt){
+    const tr=opt.closest('tr'), i=+tr.dataset.i;
+    rows[i].coef=parseFloat(opt.dataset.c);
+    tr.querySelectorAll('.coef-opt').forEach(function(b){ b.classList.remove('active'); });
+    opt.classList.add('active');
+    calcBasic();
+    return;
+  }
+  const del=e.target.closest('.row-del');
+  if(del && rows.length>1){
+    rows.splice(+del.closest('tr').dataset.i,1);
+    renderRows();
+  }
+});
+$('btBody').addEventListener('input',function(e){
+  if(!e.target.classList.contains('r-qty')) return;
+  rows[+e.target.closest('tr').dataset.i].qty=e.target.value;
+  calcBasic();
+});
+$('btBody').addEventListener('change',function(e){
+  if(!e.target.classList.contains('r-tier')) return;
+  rows[+e.target.closest('tr').dataset.i].tier=e.target.value;
+  calcBasic();
+});
+// + 添加一行：复制上一行的组别/台数/系数，便于同店换组别或多店改数值
+$('addRow').addEventListener('click',function(){
+  const last=rows[rows.length-1]||{tier:'2',qty:0,coef:1};
+  rows.push({tier:last.tier,qty:last.qty,coef:last.coef});
+  renderRows();
 });
 function refresh(){
   if(lastManual==='b'&&!empty('b12a')){ const r=solveD(); if(r&&!r.err){ $('d12a').value=fmtIn(r.val); } }
@@ -487,6 +573,7 @@ function takeShot(){
   }
   // 先失焦，避免输入框光标进入截图
   if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
+  document.body.classList.add('shooting');  // 截图时隐藏删除/添加行按钮
   html2canvas(area,{scale:2,backgroundColor:'#f4f6fb',useCORS:true,logging:false,width:area.scrollWidth,height:area.scrollHeight,windowWidth:document.documentElement.clientWidth,scrollX:0,scrollY:-window.scrollY}).then(function(canvas){
     const g=($('gname').value||'').trim();
     const name='11月零售运营返利测算'+(g?('-'+g):'')+'-'+dateCompact()+'.png';
@@ -502,6 +589,7 @@ function takeShot(){
     console.error(err);
     alert('截图生成失败：'+((err&&err.message)||err)+'\n可改用系统截图工具（⌘⇧4）。');
   }).then(function(){
+    document.body.classList.remove('shooting');
     shooting=false; btn.disabled=false; btn.innerHTML=oldHtml;
   });
 }
@@ -512,6 +600,7 @@ $('btnShot').addEventListener('click',takeShot);
   $('shotSub').textContent='生成日期 '+dateStr();
   syncHead();
   const r=solveD(); if(r&&!r.err){ $('d12a').value=fmtIn(r.val); }
+  renderRows();   // 先渲染模块一多行表格，再统一重算
   render();
 })();
 </script>
