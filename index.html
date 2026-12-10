@@ -52,6 +52,22 @@ h3{font-size:14px;font-weight:700;margin:22px 0 10px;color:#2563eb;padding-left:
 .big-result .label{font-size:13px;opacity:.9}
 .big-result .val{font-size:36px;font-weight:800;margin:6px 0}
 .big-result .calc{font-size:12px;opacity:.85}
+/* ===== 模块一：4档固定检核系数并列卡片 ===== */
+.coef-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:8px}
+.coef-card{background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;padding:16px 10px;text-align:center;position:relative;transition:transform .15s,box-shadow .15s}
+.coef-card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.07)}
+.coef-card .ch{font-size:12px;color:#6b7280}
+.coef-card .ch b{font-size:22px;color:#1f2937;display:block;margin:2px 0;line-height:1.2}
+.coef-card .cs{font-size:11px;color:#9ca3af;margin-bottom:10px}
+.coef-card .cv{font-size:23px;font-weight:800;margin:6px 0;color:#1d4ed8;word-break:break-all;line-height:1.3}
+.coef-card .cc{font-size:11px;color:#6b7280;line-height:1.5}
+.coef-card.c0{background:#f9fafb}
+.coef-card.c0 .cv{color:#9ca3af}
+.coef-card.c05 .cv{color:#d97706}
+.coef-card.c08 .cv{color:#7c3aed}
+.coef-card.c1{background:linear-gradient(135deg,#eff6ff,#eef2ff);border-color:#bfdbfe}
+.coef-card.c1 .cv{color:#1d4ed8}
+.coef-card .tag{position:absolute;top:8px;right:8px;font-size:10px;padding:1px 6px;border-radius:8px;background:#dbeafe;color:#1e40af;font-weight:600}
 table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
 th,td{padding:11px 8px;text-align:center;border-bottom:1px solid #e5e7eb}
 th{color:#6b7280;font-weight:600;font-size:12px;background:#f9fafb}
@@ -88,6 +104,8 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
 @media(max-width:680px){
   .inputs,.inputs.grid2{grid-template-columns:1fr}
   .big-result .val{font-size:30px}
+  .coef-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .coef-card .cv{font-size:19px}
   th,td{font-size:12px;padding:9px 4px}
   .toolbar{padding:12px}
   .btn-shot{width:100%}
@@ -122,7 +140,7 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
     <!-- 模块一 -->
     <section class="card">
       <h2><span class="badge">一</span>基础返利测算</h2>
-      <div class="inputs">
+      <div class="inputs grid2">
         <div class="field">
           <label>预测组别</label>
           <select id="tier">
@@ -135,25 +153,37 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
           <span class="hint">如得分相同按考核周期交付量排名</span>
         </div>
         <div class="field">
-          <label>线下检核系数</label>
-          <select id="coef">
-            <option value="0">0（检核不通过）</option>
-            <option value="0.5">0.5（部分检核）</option>
-            <option value="1" selected>1（检核通过）</option>
-          </select>
-          <span class="hint">满足豁免条件后默认视为 1</span>
-        </div>
-        <div class="field">
           <label>11月交付台数</label>
           <input id="qty11" type="number" value="30" min="0" step="1">
           <span class="hint">不含试驾车、大客户直销车、A系车</span>
         </div>
       </div>
-      <div class="result">
-        <div class="big-result">
-          <div class="label">预计返利金额</div>
-          <div class="val" id="bVal">¥ 0</div>
-          <div class="calc" id="bCalc">—</div>
+      <h3>各检核系数下的预计返利（系数固定，共 4 档）</h3>
+      <div class="coef-grid">
+        <div class="coef-card c0">
+          <div class="ch">检核系数 <b>0</b></div>
+          <div class="cs">检核不通过</div>
+          <div class="cv" id="bval_0">¥ 0</div>
+          <div class="cc" id="bcal_0">—</div>
+        </div>
+        <div class="coef-card c05">
+          <div class="ch">检核系数 <b>0.5</b></div>
+          <div class="cs">部分检核</div>
+          <div class="cv" id="bval_05">¥ 0</div>
+          <div class="cc" id="bcal_05">—</div>
+        </div>
+        <div class="coef-card c08">
+          <div class="ch">检核系数 <b>0.8</b></div>
+          <div class="cs">新增档位</div>
+          <div class="cv" id="bval_08">¥ 0</div>
+          <div class="cc" id="bcal_08">—</div>
+        </div>
+        <div class="coef-card c1">
+          <span class="tag">豁免后默认</span>
+          <div class="ch">检核系数 <b>1</b></div>
+          <div class="cs">检核通过</div>
+          <div class="cv" id="bval_1">¥ 0</div>
+          <div class="cc" id="bcal_1">—</div>
         </div>
       </div>
     </section>
@@ -212,7 +242,7 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
     <div class="demo-tip">当前页面为示例数据，便于查看效果。请直接将各输入框替换为实际数值，结果实时更新。全文「交付目标」均指<b>折后交付目标</b>。</div>
 
     <h3>模块一 · 返利口径</h3>
-    <div class="rule">实际奖励金额 = 对应组别<b>激励额度</b> × <b>线下检核系数</b> × 考核周期零小跑系统<b>交付台数</b>（+ 负激励，本版未计入）。</div>
+    <div class="rule">实际奖励金额 = 对应组别<b>激励额度</b> × <b>线下检核系数</b> × 考核周期零小跑系统<b>交付台数</b>（+ 负激励，本版未计入）。检核系数固定分为 <b>0 / 0.5 / 0.8 / 1</b> 四档并列展示；满足豁免条件后默认视为 <b>1</b>。各档金额均<b>向上取整为整数</b>。</div>
 
     <h3>模块二 · 豁免政策口径</h3>
     <div class="rule">
@@ -295,10 +325,15 @@ function solveB(){
 }
 
 function calcBasic(){
-  const t=+$('tier').value, c=+$('coef').value, q=num('qty11');
-  const amt=TIER[t]*c*q;
-  $('bVal').textContent='¥ '+amt.toLocaleString('zh-CN');
-  $('bCalc').textContent=TIER[t]+' 元/台 × '+c+' × '+q+' 台 = '+amt.toLocaleString('zh-CN')+' 元';
+  const t=+$('tier').value, q=num('qty11');
+  // 4 档固定检核系数，金额向上取整为整数
+  const coefs=[['0',0],['05',0.5],['08',0.8],['1',1]];
+  coefs.forEach(function(p){
+    const key=p[0], c=p[1];
+    const amt=Math.max(0,Math.ceil(TIER[t]*c*q-1e-9));
+    $('bval_'+key).textContent='¥ '+amt.toLocaleString('zh-CN');
+    $('bcal_'+key).textContent=TIER[t]+' × '+c+' × '+q+' 台';
+  });
 }
 
 function render(){
@@ -405,7 +440,7 @@ $('d12a').addEventListener('input',()=>{
 });
 
 // 其余输入变化时：按当前手工边重新联动一次，保证数据一致
-const OTHER=['tier','coef','qty11','b11t','b11a','d11t','d11a','b12t','d12t'];
+const OTHER=['tier','qty11','b11t','b11a','d11t','d11a','b12t','d12t'];
 OTHER.forEach(id=>{
   $(id).addEventListener('input',refresh);
   $(id).addEventListener('change',refresh);
