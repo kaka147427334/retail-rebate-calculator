@@ -66,9 +66,14 @@ h3{font-size:14px;font-weight:700;margin:22px 0 10px;color:#2563eb;padding-left:
 .batch-tbl .coef-fixed.c05{color:#d97706}
 .batch-tbl .coef-fixed.c0{color:#9ca3af}
 .batch-tbl .rv{font-weight:800;color:#1d4ed8;font-size:16px;white-space:nowrap}
-.batch-tbl tr.sum td{background:linear-gradient(135deg,#eff6ff,#eef2ff);border-top:2px solid #bfdbfe;border-bottom:none;padding:14px 8px;font-weight:700;color:#1e3a8a}
-.batch-tbl tr.sum .sum-label{text-align:right;font-size:15px}
-.batch-tbl tr.sum .sum-val{font-size:24px;font-weight:800;color:#1d4ed8}
+.batch-tbl .rv.def{color:#059669;font-weight:700}
+.batch-tbl tr.sum td{background:linear-gradient(135deg,#eff6ff,#eef2ff);border-top:2px solid #bfdbfe;border-bottom:none;padding:13px 8px;font-weight:700;color:#1e3a8a}
+.batch-tbl tr.sum .sum-label{text-align:right;font-size:14px}
+.batch-tbl tr.sum .sum-val{font-size:22px;font-weight:800;color:#1d4ed8}
+.batch-tbl tr.sum .sum-def{font-size:18px;font-weight:800;color:#059669}
+.batch-tbl tr.diff td{background:#fffbeb;border-top:1px solid #fde68a;padding:12px 8px;color:#b45309;font-weight:700}
+.batch-tbl tr.diff .diff-label{text-align:right;font-size:14px}
+.batch-tbl tr.diff .diff-val{font-size:22px;font-weight:800;color:#d97706;white-space:nowrap}
 .batch-note{font-size:12px;color:#6b7280;margin-top:12px;background:#f9fafb;border:1px dashed #e5e7eb;border-radius:8px;padding:9px 12px;line-height:1.7}
 table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
 th,td{padding:11px 8px;text-align:center;border-bottom:1px solid #e5e7eb}
@@ -107,9 +112,12 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
   .inputs,.inputs.grid2{grid-template-columns:1fr}
   .big-result .val{font-size:30px}
   .batch-tbl select,.batch-tbl input.amt-qty{font-size:12px;padding:6px 4px}
-  .batch-tbl .rv{font-size:13px}
-  .batch-tbl tr.sum .sum-val{font-size:19px}
-  .batch-tbl th,.batch-tbl td{font-size:11px;padding:8px 3px}
+  .batch-tbl .rv{font-size:12px}
+  .batch-tbl th,.batch-tbl td{font-size:10px;padding:8px 2px}
+  .batch-tbl tr.sum .sum-val{font-size:16px}
+  .batch-tbl tr.sum .sum-def{font-size:14px}
+  .batch-tbl tr.diff .diff-val{font-size:16px}
+  .batch-tbl tr.sum .sum-label,.batch-tbl tr.diff .diff-label{font-size:11px}
   th,td{font-size:12px;padding:9px 4px}
   .toolbar{padding:12px}
   .btn-shot{width:100%}
@@ -144,10 +152,10 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
     <!-- 模块一 -->
     <section class="card">
       <h2><span class="badge">一</span>基础返利测算</h2>
-      <p class="desc" style="margin-top:-2px">按预测组别筛选测算：共 4 栏，每栏自选组别、输入交付台数；4 栏检核系数分别固定为 <b>1 / 0.8 / 0.5 / 0</b>（不参与筛选），底部自动汇总合计返利。</p>
+      <p class="desc" style="margin-top:-2px">按预测组别筛选测算：共 4 栏，每栏自选组别、输入交付台数；4 栏检核系数分别固定为 <b>1 / 0.8 / 0.5 / 0</b>（不参与筛选），右侧并列显示按<b>默认系数 1</b>计算的返利，底部汇总合计返利与返利差额。</p>
       <table class="batch-tbl">
         <thead>
-          <tr><th>栏位</th><th>预测组别</th><th>交付台数（台）</th><th>检核系数</th><th>返利金额</th></tr>
+          <tr><th>栏位</th><th>预测组别</th><th>交付台数（台）</th><th>检核系数</th><th>返利金额</th><th>默认系数1返利</th></tr>
         </thead>
         <tbody>
           <tr>
@@ -162,6 +170,7 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
             <td><input id="qty_1" class="amt-qty" type="number" value="30" min="0" step="1"></td>
             <td><span class="coef-fixed c1">1（固定）</span></td>
             <td class="rv" id="rv_1">¥ 0</td>
+            <td class="rv def" id="rvdef_1">¥ 0</td>
           </tr>
           <tr>
             <td><span class="subj">2</span></td>
@@ -175,6 +184,7 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
             <td><input id="qty_2" class="amt-qty" type="number" value="20" min="0" step="1"></td>
             <td><span class="coef-fixed c08">0.8（固定）</span></td>
             <td class="rv" id="rv_2">¥ 0</td>
+            <td class="rv def" id="rvdef_2">¥ 0</td>
           </tr>
           <tr>
             <td><span class="subj">3</span></td>
@@ -188,6 +198,7 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
             <td><input id="qty_3" class="amt-qty" type="number" value="15" min="0" step="1"></td>
             <td><span class="coef-fixed c05">0.5（固定）</span></td>
             <td class="rv" id="rv_3">¥ 0</td>
+            <td class="rv def" id="rvdef_3">¥ 0</td>
           </tr>
           <tr>
             <td><span class="subj">4</span></td>
@@ -201,14 +212,20 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
             <td><input id="qty_4" class="amt-qty" type="number" value="10" min="0" step="1"></td>
             <td><span class="coef-fixed c0">0（固定）</span></td>
             <td class="rv" id="rv_4">¥ 0</td>
+            <td class="rv def" id="rvdef_4">¥ 0</td>
           </tr>
           <tr class="sum">
             <td colspan="4" class="sum-label">合计返利（4 栏相加）</td>
             <td class="sum-val" id="rv_sum">¥ 0</td>
+            <td class="sum-def" id="rvdef_sum">¥ 0</td>
+          </tr>
+          <tr class="diff">
+            <td colspan="4" class="diff-label">返利差额（默认系数1返利 − 实际返利）</td>
+            <td colspan="2" class="diff-val" id="rv_diff">¥ 0</td>
           </tr>
         </tbody>
       </table>
-      <div class="batch-note">计算式：各组返利 = 对应组别激励额度 × 该栏检核系数（第1~4栏依次为 1 / 0.8 / 0.5 / 0）× 交付台数，金额向上取整为整数；不含试驾车、大客户直销车、A系车。如得分相同按考核周期交付量排名。</div>
+      <div class="batch-note">计算式：各组返利 = 对应组别激励额度 × 该栏检核系数（第1~4栏依次为 1 / 0.8 / 0.5 / 0）× 交付台数；「默认系数1返利」为按系数 1 计算的满额返利。<b>返利差额 = 默认系数1返利合计 − 实际返利合计</b>（即因检核未满额损失的部分）。金额向上取整为整数；不含试驾车、大客户直销车、A系车。如得分相同按考核周期交付量排名。</div>
     </section>
 
     <!-- 模块二 -->
@@ -265,7 +282,7 @@ td:first-child,th:first-child{text-align:left;padding-left:14px}
     <div class="demo-tip">当前页面为示例数据，便于查看效果。请直接将各输入框替换为实际数值，结果实时更新。全文「交付目标」均指<b>折后交付目标</b>。</div>
 
     <h3>模块一 · 返利口径</h3>
-    <div class="rule">实际奖励金额 = 对应组别<b>激励额度</b> × <b>线下检核系数</b> × 考核周期零小跑系统<b>交付台数</b>（+ 负激励，本版未计入）。按<b>预测组别筛选</b>共 4 栏，每栏自选组别、输入交付台数；4 栏检核系数<b>依次固定为 1 / 0.8 / 0.5 / 0</b>，不参与筛选（系数 1 为满足豁免条件后的默认值）。底部为 4 栏<b>合计返利</b>，各栏金额均<b>向上取整为整数</b>。</div>
+    <div class="rule">实际奖励金额 = 对应组别<b>激励额度</b> × <b>线下检核系数</b> × 考核周期零小跑系统<b>交付台数</b>（+ 负激励，本版未计入）。按<b>预测组别筛选</b>共 4 栏，每栏自选组别、输入交付台数；4 栏检核系数<b>依次固定为 1 / 0.8 / 0.5 / 0</b>，不参与筛选（系数 1 为满足豁免条件后的默认值）。每栏右侧并列显示<b>默认系数1返利</b>（按系数 1 计算的满额返利）；底部汇总<b>合计返利</b>与<b>返利差额</b>（默认系数1返利合计 − 实际返利合计，即因检核未满额损失的部分）。各栏金额均<b>向上取整为整数</b>。</div>
 
     <h3>模块二 · 豁免政策口径</h3>
     <div class="rule">
@@ -348,16 +365,21 @@ function solveB(){
 }
 
 function calcBasic(){
-  // 4 栏各自：预测组别 + 交付台数；检核系数依次固定 1 / 0.8 / 0.5 / 0；底部汇总
+  // 4 栏各自：预测组别 + 交付台数；检核系数依次固定 1 / 0.8 / 0.5 / 0
+  // 右侧并列显示"默认系数1返利"，底部汇总实际合计、默认系数1合计、返利差额
   const FIXED_COEF=[1,0.8,0.5,0];
-  let sum=0;
+  let sum=0, sumDef=0;
   for(let i=1;i<=4;i++){
     const t=+$('tier_'+i).value, q=num('qty_'+i), c=FIXED_COEF[i-1];
     const amt=Math.max(0,Math.ceil(TIER[t]*c*q-1e-9));
+    const amtDef=Math.max(0,Math.ceil(TIER[t]*1*q-1e-9));
     $('rv_'+i).textContent='¥ '+amt.toLocaleString('zh-CN');
-    sum+=amt;
+    $('rvdef_'+i).textContent='¥ '+amtDef.toLocaleString('zh-CN');
+    sum+=amt; sumDef+=amtDef;
   }
   $('rv_sum').textContent='¥ '+sum.toLocaleString('zh-CN');
+  $('rvdef_sum').textContent='¥ '+sumDef.toLocaleString('zh-CN');
+  $('rv_diff').textContent='¥ '+(sumDef-sum).toLocaleString('zh-CN');
 }
 
 function render(){
