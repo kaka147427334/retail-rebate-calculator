@@ -193,7 +193,6 @@ function num(id){const v=parseFloat($(id).value);return isNaN(v)?0:v;}
 function empty(id){return $(id).value.trim()==='';}
 function pct(r){return (r*100).toFixed(1)+'%';}
 function cls(r){return r>=1.05?'good':(r>=0.90-1e-9?'warn':'bad');}
-function fmt(n){return Math.abs(n-Math.round(n))<0.05?String(Math.round(n)):(Math.round(n*10)/10).toFixed(1);}
 // 回填输入框：向上取整到整数台，确保回填后一定满足豁免条件（向下取整可能导致综合略低于105%）
 function fmtIn(n){return String(Math.ceil(n-1e-9));}
 
