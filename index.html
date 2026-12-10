@@ -191,7 +191,10 @@ const TIER={1:1600,2:1300,3:800,4:500,5:0};
 const $=id=>document.getElementById(id);
 function num(id){const v=parseFloat($(id).value);return isNaN(v)?0:v;}
 function empty(id){return $(id).value.trim()==='';}
-function pct(r){return (r*100).toFixed(1)+'%';}
+// 达成率显示统一为整数百分比；判定仍用精确值（见 okComb/okA/okB），避免放宽政策门槛
+// 达标语境向上取整(ceil)，未达标语境向下取整(floor)，避免出现"未达标 105%"这类自相矛盾的文案
+function pct(r){return Math.ceil(r*100-1e-9)+'%';}
+function pctFloor(r){return Math.floor(r*100+1e-9)+'%';}
 function cls(r){return r>=1.05?'good':(r>=0.90-1e-9?'warn':'bad');}
 // 回填输入框：向上取整到整数台，确保回填后一定满足豁免条件（向下取整可能导致综合略低于105%）
 function fmtIn(n){return String(Math.ceil(n-1e-9));}
@@ -247,11 +250,11 @@ function render(){
 
   const okComb=comb>=1.05-1e-9, okA=A>=0.90-1e-9, okB=B>=0.90-1e-9;
   const pass=okComb&&okA&&okB;
-  $('j_comb').textContent=(btSum&&dtSum)?(okComb?'✓ 达标 '+pct(comb):'✗ 未达标 '+pct(comb)):'—';
+  $('j_comb').textContent=(btSum&&dtSum)?(okComb?'✓ 达标 '+pct(comb):'✗ 未达标 '+pctFloor(comb)):'—';
   $('j_comb').className='v '+((btSum&&dtSum)?(okComb?'good':'bad'):'');
-  $('j_a').textContent=btSum?(okA?'✓ 达标 '+pct(A):'✗ 未达标 '+pct(A)):'—';
+  $('j_a').textContent=btSum?(okA?'✓ 达标 '+pct(A):'✗ 未达标 '+pctFloor(A)):'—';
   $('j_a').className='v '+(btSum?(okA?'good':'bad'):'');
-  $('j_b').textContent=dtSum?(okB?'✓ 达标 '+pct(B):'✗ 未达标 '+pct(B)):'—';
+  $('j_b').textContent=dtSum?(okB?'✓ 达标 '+pct(B):'✗ 未达标 '+pctFloor(B)):'—';
   $('j_b').className='v '+(dtSum?(okB?'good':'bad'):'');
 
   const v=$('verdict');
@@ -260,9 +263,9 @@ function render(){
     v.innerHTML='<b>结论：满足豁免条件。</b>综合达成率 (A+B)÷2 = '+pct(comb)+' ≥ 105%，且批售 A = '+pct(A)+' ≥ 90%、折后交付 B = '+pct(B)+' ≥ 90%，可申请豁免相关考核（线下检核系数默认视为 1）。';
   }else{
     const reasons=[];
-    if(!okComb)reasons.push('综合达成率 '+pct(comb)+' ＜ 105%');
-    if(!okA)reasons.push('批售 A '+pct(A)+' ＜ 90%');
-    if(!okB)reasons.push('折后交付 B '+pct(B)+' ＜ 90%');
+    if(!okComb)reasons.push('综合达成率 '+pctFloor(comb)+' ＜ 105%');
+    if(!okA)reasons.push('批售 A '+pctFloor(A)+' ＜ 90%');
+    if(!okB)reasons.push('折后交付 B '+pctFloor(B)+' ＜ 90%');
     v.className='verdict no';
     v.innerHTML='<b>结论：暂不满足豁免条件。</b>'+reasons.join('；')+'。可在上方改动任一「达成预测」，另一侧会自动算出达标所需台数。';
   }
@@ -276,7 +279,7 @@ function render(){
       auth.innerHTML='<span class="t">✓ 双月批售完成率 '+pct(A)+' ≥ 100%</span><span class="d">满足 2027 上半年新车授权条件</span>';
     }else{
       auth.className='auth-live no';
-      auth.innerHTML='<span class="t">⚠ 双月批售完成率 '+pct(A)+' ＜ 100%</span><span class="d">不满足 2027 上半年新车授权：双月批售还需再做 <b>'+Math.max(gapB,0)+' 台</b>（当前 '+baSum+' / 目标 '+btSum+' 台）。注意：此门槛高于豁免的 A≥90%。</span>';
+      auth.innerHTML='<span class="t">⚠ 双月批售完成率 '+pctFloor(A)+' ＜ 100%</span><span class="d">不满足 2027 上半年新车授权：双月批售还需再做 <b>'+Math.max(gapB,0)+' 台</b>（当前 '+baSum+' / 目标 '+btSum+' 台）。注意：此门槛高于豁免的 A≥90%。</span>';
     }
   }else{
     auth.className='auth-live';
@@ -292,7 +295,7 @@ function render(){
     else{
       const r=solveD();
       if(!r){ lb.className='linkbar'; lb.textContent='请先填写 11 月与 12 月的批售、折后交付目标。'; }
-      else if(r.err){ lb.className='linkbar bad'; lb.innerHTML='⚠ 当前批售 A = '+pct(r.A)+'，已低于 90% 底线：<b>无论 12 月折后交付做到多少，都无法满足豁免</b>，请先提高批售达成。'; }
+      else if(r.err){ lb.className='linkbar bad'; lb.innerHTML='⚠ 当前批售 A = '+pctFloor(r.A)+'，已低于 90% 底线：<b>无论 12 月折后交付做到多少，都无法满足豁免</b>，请先提高批售达成。'; }
       else{
         lb.className='linkbar';
         const dNeedInt=Math.ceil(r.val-1e-9);
@@ -306,7 +309,7 @@ function render(){
     else{
       const r=solveB();
       if(!r){ lb.className='linkbar'; lb.textContent='请先填写 11 月与 12 月的批售、折后交付目标。'; }
-      else if(r.err){ lb.className='linkbar bad'; lb.innerHTML='⚠ 当前折后交付 B = '+pct(r.B)+'，已低于 90% 底线：<b>无论 12 月批售做到多少，都无法满足豁免</b>，请先提高折后交付达成。'; }
+      else if(r.err){ lb.className='linkbar bad'; lb.innerHTML='⚠ 当前折后交付 B = '+pctFloor(r.B)+'，已低于 90% 底线：<b>无论 12 月批售做到多少，都无法满足豁免</b>，请先提高折后交付达成。'; }
       else{
         lb.className='linkbar';
         const bNeedInt=Math.ceil(r.val-1e-9);
